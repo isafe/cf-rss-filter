@@ -1,0 +1,3 @@
+# 复制本文件为 .dev.vars 用于本地 `npm run dev` 测试（切勿提交到 Git）
+GEMINI_API_KEY=your_google_ai_studio_api_key
+ADMIN_TOKEN=your_strong_admin_password

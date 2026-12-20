@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Cloudflare Wrangler / Local D1 & Miniflare state
+.wrangler/
+.mf/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Local secrets & environment variables
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+
+# Build & logs
+dist/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.tmp
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

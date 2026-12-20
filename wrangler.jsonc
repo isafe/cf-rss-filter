@@ -1,0 +1,20 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "cf-rss-filter",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-01",
+	"triggers": {
+		// 每 15 分钟后台拉取最久未更新的 5 个启用源
+		"crons": [
+			"*/15 * * * *"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "rss-filter-db",
+			// 执行 `npx wrangler d1 create rss-filter-db` 后将生成的 UUID 填入此处
+			"database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+		}
+	]
+}
