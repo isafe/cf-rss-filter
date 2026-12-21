@@ -104,13 +104,22 @@ function extractXmlLink(itemXml) {
   return '';
 }
 
+function normalizeDedupKey(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) {
+    return s.split('#')[0];
+  }
+  return s;
+}
+
 function extractXmlItemId(itemXml, fallbackTitle) {
   const link = extractXmlLink(itemXml);
-  if (link) return link;
+  if (link) return normalizeDedupKey(link);
 
   const tagMatch = itemXml.match(/<(?:guid|id)(?:\s[^>]*)?>([\s\S]*?)<\/(?:guid|id)>/i);
   if (tagMatch && tagMatch[1]) {
-    return tagMatch[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
+    return normalizeDedupKey(tagMatch[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'));
   }
 
   return fallbackTitle;
@@ -273,7 +282,7 @@ async function evaluateItemsWithDetails(items, feedConfig, env, ctx) {
     const candidates = [];
     for (let idx = 0; idx < items.length; idx++) {
       if (decisions[idx].keep && items[idx].title) {
-        const cacheKey = await sha256Hex(`${profile}\n${items[idx].id || items[idx].title}`);
+        const cacheKey = await sha256Hex(`${profile}\n${normalizeDedupKey(items[idx].id || items[idx].link) || items[idx].title}`);
         candidates.push({ idx, title: items[idx].title, cacheKey });
       }
     }
@@ -370,7 +379,7 @@ async function saveFilteredRecords(db, feedSlug, items, decisions) {
   for (let i = 0; i < items.length; i++) {
     const d = decisions[i];
     if (d.keep || !items[i].title) continue;
-    const dedupKey = items[i].link || items[i].id || items[i].title;
+    const dedupKey = normalizeDedupKey(items[i].link || items[i].id) || items[i].title;
     const itemKey = await sha256Hex(`${feedSlug}\n${dedupKey}`);
     candidates.push({ itemKey, item: items[i], decision: d });
   }
@@ -577,7 +586,7 @@ async function syncRows(rows, env, ctx) {
     const { kept = [], filtered = [] } = res.value;
 
     for (const item of kept) {
-      const dedupKey = item.link || item.id || item.title;
+      const dedupKey = normalizeDedupKey(item.link || item.id) || item.title;
       const itemKey = await sha256Hex(dedupKey);
       const filteredKey = await sha256Hex(`${row.slug}\n${dedupKey}`);
       keptEntries.push({ row, item, dedupKey, itemKey, filteredKey });
@@ -587,7 +596,7 @@ async function syncRows(rows, env, ctx) {
     }
 
     for (const item of filtered) {
-      const dedupKey = item.link || item.id || item.title;
+      const dedupKey = normalizeDedupKey(item.link || item.id) || item.title;
       const filteredKey = await sha256Hex(`${row.slug}\n${dedupKey}`);
       const itemKey = await sha256Hex(dedupKey);
       filteredEntries.push({ row, item, itemKey, filteredKey });
