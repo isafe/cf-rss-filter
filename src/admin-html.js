@@ -1691,7 +1691,7 @@ export const ADMIN_HTML = `<!DOCTYPE html>
               <div class="info-popover" id="globalInfo">
                 <strong>拦截记录保留策略</strong>
                 <ul>
-                  <li>展示最近 30 天内所有订阅源被拦截的文章标题。</li>
+                  <li>展示最近 14 天内所有订阅源被拦截的文章标题。</li>
                   <li>支持按源、原因类型、关键词检索，以及按时间或评分排序。</li>
                 </ul>
               </div>

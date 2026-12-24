@@ -665,12 +665,13 @@ async function syncRows(rows, env, ctx) {
     }
   }
 
-  // 5% 概率顺带清理 30 天前的过期记录，避免每次定时任务都扫描删除
+  // 5% 概率顺带清理过期记录（保留文章 30 天，过滤记录 14 天），避免每次定时任务都扫描删除
   if (Math.random() < 0.05) {
-    const expireBefore = nowSec - 30 * 24 * 3600;
+    const feedExpireBefore = nowSec - 30 * 24 * 3600;
+    const filteredExpireBefore = nowSec - 14 * 24 * 3600;
     stmts.push(
-      env.DB.prepare('DELETE FROM feed_items WHERE created_at < ?').bind(expireBefore),
-      env.DB.prepare('DELETE FROM filtered_items WHERE filtered_at < ?').bind(expireBefore)
+      env.DB.prepare('DELETE FROM feed_items WHERE created_at < ?').bind(feedExpireBefore),
+      env.DB.prepare('DELETE FROM filtered_items WHERE filtered_at < ?').bind(filteredExpireBefore)
     );
   }
 
